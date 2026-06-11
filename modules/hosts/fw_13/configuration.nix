@@ -20,6 +20,58 @@
 
       boot.kernelParams = [
         "i2c_designware.polling_mode=Y"
+        "amdgpu.dcdebugmask=0x10"
+      ];
+
+      networking.firewall.enable = false;
+
+      time.hardwareClockInLocalTime = true;
+      hardware.bluetooth = {
+        enable = true;
+        powerOnBoot = false;
+      };
+
+      fileSystems."/mnt" = {
+        device = "tmpfs";
+        fsType = "tmpfs";
+        options = [
+          "size=5G"
+          "mode=0755"
+        ];
+      };
+
+      systemd.tmpfiles.rules = [
+        "d /mnt/ssd0 0777 root root -"
+        "d /mnt/ssd1 0777 root root -"
+        "d /mnt/ssd2 0777 root root -"
+        "d /mnt/ssd3 0777 root root -"
+        "d /mnt/ssd4 0777 root root -"
+        "d /mnt/ssd5 0777 root root -"
+        "d /mnt/ssd6 0777 root root -"
+        "d /mnt/ssd7 0777 root root -"
+        "d /mnt/ssd8 0777 root root -"
+        "d /mnt/ssd9 0777 root root -"
+        "d /mnt/ssd10 0777 root root -"
+        "d /mnt/ssd11 0777 root root -"
+        "d /mnt/ssd12 0777 root root -"
+        "d /mnt/ssd13 0777 root root -"
+        "d /mnt/ssd14 0777 root root -"
+        "d /mnt/ssd15 0777 root root -"
+        "d /mnt/ssd16 0777 root root -"
+        "d /mnt/ssd17 0777 root root -"
+        "d /mnt/ssd18 0777 root root -"
+        "d /mnt/ssd19 0777 root root -"
+        "d /mnt/ssd20 0777 root root -"
+        "d /mnt/ssd21 0777 root root -"
+        "d /mnt/ssd22 0777 root root -"
+        "d /mnt/ssd23 0777 root root -"
+        "d /mnt/ssd24 0777 root root -"
+        "d /mnt/ssd25 0777 root root -"
+        "d /mnt/ssd26 0777 root root -"
+        "d /mnt/ssd27 0777 root root -"
+        "d /mnt/ssd28 0777 root root -"
+        "d /mnt/ssd29 0777 root root -"
+        "d /mnt/ssd30 0777 root root -"
       ];
 
       nix.settings.experimental-features = [
@@ -97,17 +149,28 @@
       programs.firefox.enable = true;
       nixpkgs.config.allowUnfree = true;
 
-      #environment.systemPackages = (
-      #  with pkgs;
-      #  [
-      #  ]
-      #);
+      environment.systemPackages =
+        with pkgs;
+        [
+          spotify
+          brave
+        ]
+        ++ [
+          (pkgs.writeShellScriptBin "clear-ssds" ''
+            for dir in /mnt/ssd*/; do
+              echo "Clearing $dir"
+              rm -rf "$dir"/*
+            done
+            echo "Done"
+          '')
+        ];
       fonts.packages = with pkgs; [
         corefonts
         nerd-fonts.jetbrains-mono
+        noto-fonts-cjk-sans
       ];
       environment.shellAliases = {
-        rebuild = "sudo nixos-rebuild switch --flake ~/config/#myMachine";
+        rebuild = "sudo nixos-rebuild switch --flake ~/nixos/#myMachine";
       };
 
       services.openssh.enable = true;

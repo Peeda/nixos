@@ -65,11 +65,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1779125151,
-        "narHash": "sha256-bPHT0oJAHe5a43lkkSGAiCEg/RBqpwv5xsFrcj+Bog8=",
+        "lastModified": 1779143091,
+        "narHash": "sha256-qxiUVquHM09KOV1aD4We9q0ooPWO4qOc0v9J9NDWSAo=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "fab3fd7327a0ac7a1fae5095bf140377704fac7f",
+        "rev": "736c2084ea750a049ecdbdd7ff5817d2eeeef444",
         "type": "github"
       },
       "original": {
@@ -164,11 +164,11 @@
         "nixvim": "nixvim_2"
       },
       "locked": {
-        "lastModified": 1779130572,
-        "narHash": "sha256-MbKL9NCazD5Lbi2tw0DMCkhMS0vkzXZHXy7KiwJ6J/g=",
+        "lastModified": 1779144378,
+        "narHash": "sha256-7+k+I33nMYubP8jvFuXEJpStFG8qbWbRODRw8C2VjVI=",
         "owner": "Peeda",
         "repo": "Nixvim",
-        "rev": "11d8cd25b907ae9bcace12c98955f5689100d7bd",
+        "rev": "981b7f1b2d6ead8cb68e29642af911f071e199ec",
         "type": "github"
       },
       "original": {
@@ -230,11 +230,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1779065841,
-        "narHash": "sha256-TPLptt/h0XyvyYa4BI9B1YAsQ5An6d3bxr/DIIWOqls=",
+        "lastModified": 1779097596,
+        "narHash": "sha256-gccfNjqb+2CZ3cpVfjX5fuh7jlLDqCk3QdPGbHWw1+o=",
         "owner": "BirdeeHub",
         "repo": "nix-wrapper-modules",
-        "rev": "f65fd781c15ab414e2fe701cc4d6cfd1ee5961b2",
+        "rev": "35c1b3a813ed0ae6d838dc5aad1d60598e1f0e39",
         "type": "github"
       },
       "original": {

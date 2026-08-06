@@ -1,7 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "WebFetch(domain:github.com)"
+      "WebFetch(domain:github.com)",
+      "Bash(nix eval *)",
+      "Read(//nix/store/**)",
+      "Bash(cd /home/peter/nixos *)",
+      "Read(//tmp/nix-wrapper-modules/**)",
+      "Bash(cd /tmp/nix-wrapper-modules *)",
+      "Bash(grep -rnB1 'mkOption' lib/makeWrapper/)"
     ]
   }
 }

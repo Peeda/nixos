@@ -8,8 +8,8 @@
       # and in the NixOS manual (accessible by running ‘nixos-help’).
       imports = [
         self.nixosModules.myMachineHardware
-        self.nixosModules.terminal
-        self.nixosModules.nixvim
+        self.nixosModules.home
+        self.nixosModules.plasma
       ];
       boot.extraModprobeConfig = "options usb-storage quirks=13fe:6500:u ";
       # Bootloader.
@@ -107,13 +107,7 @@
         LC_TIME = "en_US.UTF-8";
       };
 
-      # Enable the X11 windowing system.
-      # You can disable this if you're only using the Wayland session.
-      services.xserver.enable = true;
-
-      # Enable the KDE Plasma Desktop Environment.
-      services.displayManager.sddm.enable = true;
-      services.desktopManager.plasma6.enable = true;
+      # X11/Plasma/SDDM live in self.nixosModules.plasma (modules/features/desktop/plasma.nix).
 
       # Configure keymap in X11
       services.xserver.xkb = {
@@ -146,25 +140,18 @@
         ];
       };
 
-      programs.firefox.enable = true;
+      # firefox + user GUI apps live in self.homeManagerModules.packages (modules/features/packages.nix).
       nixpkgs.config.allowUnfree = true;
 
-      environment.systemPackages =
-        with pkgs;
-        [
-          spotify
-          brave
-          inputs.zen-browser.packages."${system}".default
-        ]
-        ++ [
-          (pkgs.writeShellScriptBin "clear-ssds" ''
-            for dir in /mnt/ssd*/; do
-              echo "Clearing $dir"
-              rm -rf "$dir"/*
-            done
-            echo "Done"
-          '')
-        ];
+      environment.systemPackages = [
+        (pkgs.writeShellScriptBin "clear-ssds" ''
+          for dir in /mnt/ssd*/; do
+            echo "Clearing $dir"
+            rm -rf "$dir"/*
+          done
+          echo "Done"
+        '')
+      ];
       fonts.packages = with pkgs; [
         corefonts
         nerd-fonts.jetbrains-mono

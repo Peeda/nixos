@@ -1,11 +1,9 @@
-{ self, inputs, ... }:
+{ inputs, ... }:
 {
-  flake.nixosModules.nixvim =
+  flake.homeManagerModules.nixvim =
     { ... }:
     {
-      home-manager.users.peter = {
-        imports = [ inputs.nixvim.homeManagerModules.default ];
-        programs.nixvim.enable = true;
-      };
+      imports = [ inputs.nixvim.homeManagerModules.default ];
+      programs.nixvim.enable = true;
     };
 }

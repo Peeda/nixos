@@ -1,9 +1,9 @@
-{ self, inputs, ... }:
+{ ... }:
 {
-  flake.nixosModules.ghostty =
+  flake.homeManagerModules.ghostty =
     { ... }:
     {
-      home-manager.users.peter.programs.ghostty = {
+      programs.ghostty = {
         enable = true;
         settings.window-decoration = false;
         settings.fullscreen = true;

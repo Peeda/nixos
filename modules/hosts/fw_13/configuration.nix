@@ -154,6 +154,7 @@
         [
           spotify
           brave
+          inputs.zen-browser.packages."${system}".default
         ]
         ++ [
           (pkgs.writeShellScriptBin "clear-ssds" ''

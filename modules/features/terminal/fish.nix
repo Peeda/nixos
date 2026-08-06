@@ -14,6 +14,9 @@
         programs.fish = {
           enable = true;
           shellAliases.ls = "eza --icons";
+          shellAliases.gsw = "cd ~/Programming/gsw/";
+          shellAliases.reu = "cd ~/Programming/reu-caar/plaidlaylib/";
+          shellAliases.unlink = "trash-put --trash-dir ~/.local/share/clitrash";
           interactiveShellInit = ''
             set fish_greeting
             bind \cH 'backward-kill-word'
@@ -95,6 +98,14 @@
           gnumake
           cmake
           liburing
+          imhex
+          trash-cli
+          zulip
+          blender
+          libreoffice
+          claude-code
+          gdb
+          obsidian
         ];
         home.stateVersion = "25.11";
       };

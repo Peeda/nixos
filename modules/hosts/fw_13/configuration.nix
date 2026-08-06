@@ -157,9 +157,9 @@
         nerd-fonts.jetbrains-mono
         noto-fonts-cjk-sans
       ];
-      environment.shellAliases = {
-        rebuild = "sudo nixos-rebuild switch --flake ~/nixos/#myMachine";
-      };
+      # `rebuild` and the rest of peter's interactive aliases live in the wrapped shell
+      # (modules/features/shell/fish.nix) — the login shell runs with --no-config, so
+      # environment.shellAliases would not reach it anyway.
 
       services.openssh.enable = true;
       system.stateVersion = "25.11"; # Did you read the comment?

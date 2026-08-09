@@ -5,7 +5,7 @@
   flake.nixosModules.home =
     { pkgs, ... }:
     let
-      shell = self.packages.${pkgs.system}.shell;
+      shell = self.packages.${pkgs.stdenv.hostPlatform.system}.shell;
     in
     {
       imports = [ inputs.home-manager.nixosModules.home-manager ];

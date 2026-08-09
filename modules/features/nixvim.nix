@@ -4,6 +4,21 @@
     { ... }:
     {
       imports = [ inputs.nixvim.homeManagerModules.default ];
-      programs.nixvim.enable = true;
+      programs.nixvim = {
+        enable = true;
+        # Pin the nixpkgs nixvim builds from, rather than leaving it at its default.
+        # Peeda/Nixvim makes upstream nixvim's nixpkgs follow its own, which nixvim
+        # detects as an unintended `follows` and warns about. Defining `source`
+        # explicitly suppresses that warning; this value is exactly what the default
+        # already resolved to, so nothing about the build changes.
+        #
+        # Note this is deliberately NOT `nixpkgs.pkgs = pkgs` (i.e. reusing the host's
+        # nixpkgs). That would drop the second nixpkgs evaluation, but Peeda/Nixvim's
+        # config is written against its own rev — e.g. treesitter.nix references the
+        # `tmux` grammar in `vimPlugins.nvim-treesitter.builtGrammars`, which no longer
+        # exists in this flake's nixpkgs. Unifying the two means fixing that upstream
+        # in the Peeda/Nixvim repo first.
+        nixpkgs.source = inputs.nixvim.inputs.nixpkgs;
+      };
     };
 }

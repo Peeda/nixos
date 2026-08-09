@@ -3,9 +3,13 @@
   # Consolidated user package set: the CLI/dev/app packages that used to live inline in
   # fish.nix, plus the GUI apps pulled out of the host configuration.nix.
   flake.homeManagerModules.packages =
-    { pkgs, ... }:
+    { pkgs, config, ... }:
     {
       programs.firefox.enable = true;
+      # Home Manager's default flips to the XDG path at stateVersion 26.05; we're on
+      # 25.11, so opt in early and explicitly rather than have it change under us.
+      # Requires a one-time `mv ~/.mozilla/firefox ~/.config/mozilla/firefox`.
+      programs.firefox.configPath = "${config.xdg.configHome}/mozilla/firefox";
 
       home.packages =
         with pkgs;
@@ -22,7 +26,13 @@
           vim
           python3
           jetbrains-toolbox
-          (texlive.combine { inherit (texlive) scheme-full enumitem libertine; })
+          # texlive.combine is deprecated (removed in Nixpkgs 27.05). texliveFull is
+          # scheme-full via the new withPackages API; enumitem and libertine are already
+          # in scheme-full, but stay listed to keep the dependency explicit.
+          (texliveFull.withPackages (ps: [
+            ps.enumitem
+            ps.libertine
+          ]))
           gcc
           just
           gnumake
@@ -41,7 +51,7 @@
           brave
         ]
         ++ [
-          inputs.zen-browser.packages.${pkgs.system}.default
+          inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
         ];
     };
 }

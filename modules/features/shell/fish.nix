@@ -101,6 +101,15 @@
         configFile.content = ''
           set fish_greeting
           bind \cH 'backward-kill-word'
+
+          # The wrapper bakes `--no-config`, which also puts fish into private mode: history
+          # is neither read nor written, and with an empty history there are no
+          # autosuggestions. Both lines are needed — erasing fish_private_mode is what lets
+          # new commands be *saved*, while re-setting fish_history rebinds the session so the
+          # existing ~/.local/share/fish/fish_history is *loaded*. Either alone leaves history
+          # half-broken.
+          set -e fish_private_mode
+          set -g fish_history fish
           ${fishColors}
           set -gx STARSHIP_CONFIG ${starshipConfig}
           ${pkgs.starship}/bin/starship init fish | source

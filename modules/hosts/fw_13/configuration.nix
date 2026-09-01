@@ -11,7 +11,16 @@
         self.nixosModules.home
         self.nixosModules.plasma
       ];
-      boot.extraModprobeConfig = "options usb-storage quirks=13fe:6500:u ";
+
+      services.xserver.videoDrivers = [
+        "displaylink"
+        "modesetting"
+      ];
+
+      boot.extraModprobeConfig = ''
+        options usb-storage quirks=13fe:6500:u
+        options evdi initial_device_count=4
+      '';
       # Bootloader.
       boot.loader.systemd-boot.enable = true;
       boot.loader.efi.canTouchEfiVariables = true;

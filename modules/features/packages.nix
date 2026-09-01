@@ -24,8 +24,16 @@
           powertop
           sysstat
           vim
-          python3
-          jetbrains-toolbox
+          (python3.withPackages (
+            ps: with ps; [
+              pytz
+              # other deps here
+            ]
+          ))
+          jdk
+          jetbrains.idea
+          # jetbrains-toolbox
+
           # texlive.combine is deprecated (removed in Nixpkgs 27.05). texliveFull is
           # scheme-full via the new withPackages API; enumitem and libertine are already
           # in scheme-full, but stay listed to keep the dependency explicit.
@@ -33,6 +41,7 @@
             ps.enumitem
             ps.libertine
           ]))
+          nodejs
           gcc
           just
           gnumake

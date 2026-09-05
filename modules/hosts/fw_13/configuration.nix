@@ -12,6 +12,23 @@
         self.nixosModules.plasma
       ];
 
+      services.github-runners.cs1332-projects = {
+        enable = true;
+        name = "peter-nixos";
+        url = "https://github.gatech.edu/cs-1332-fall-2026/projects";
+        tokenFile = "/var/lib/github-runner/cs1332.token";
+        extraLabels = [ "nixos" ];
+
+        extraPackages = with pkgs; [
+          jdk25 # base.jar needs class file v69
+          (python3.withPackages (ps: [ ps.pytz ])) # run_autograder imports pytz
+          gawk # run_all.sh preflight parses javac -version
+          gnugrep
+          gnused
+          findutils
+        ];
+      };
+
       services.xserver.videoDrivers = [
         "displaylink"
         "modesetting"

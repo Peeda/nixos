@@ -32,6 +32,7 @@
           ))
           jdk
           jetbrains.idea
+          typst
           # jetbrains-toolbox
 
           # texlive.combine is deprecated (removed in Nixpkgs 27.05). texliveFull is

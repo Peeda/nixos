@@ -204,9 +204,77 @@ before building or they'll be invisible (`does not provide attribute ...`).
   `nix build .#nixosConfigurations.myMachine.config.system.build.toplevel`
 - Apply: `sudo nixos-rebuild switch --flake ~/nixos/#myMachine` (aliased to `rebuild`).
 
+The Mac config evaluates fine *from Linux* as long as nothing is built, so check both hosts:
+
+- `nix eval .#darwinConfigurations.myMac.system.drvPath`
+- `nix eval .#darwinConfigurations.myMac.config.home-manager.users.peter.home.path.drvPath`
+- `nix flake check --all-systems` (plain `nix flake check` silently skips darwin)
+
+On the Mac, first run is `nix run nix-darwin -- switch --flake ~/nixos#myMac`; after that
+`rebuild` resolves to `darwin-rebuild` (the alias in `shell/fish.nix` is platform-aware).
+
 Prefer an eval or `build` before suggesting `switch`. A successful build of the toplevel
 includes the Home Manager generation, which is where plasma-manager and HM modules are actually
 rendered — so it catches collisions/assertions that plain eval misses.
+
+## The macOS host
+
+The flake builds a second host, `darwinConfigurations.myMac` (Apple Silicon, user `peter`),
+from the same feature files. Three things make that work:
+
+- **`flake.darwinModules`** is declared in `parts.nix` next to `homeManagerModules`, for the
+  same reason: flake-parts declares neither, and without a declaration multiple files setting
+  it fail to merge.
+- **[`features/common.nix`](modules/features/common.nix) → `homeManagerModules.common`** is
+  the shared HM profile — git, direnv, zed, ghostty, packages. Both bridges import it, so the
+  hosts can't drift. `home.nix` adds the Linux-only extras on top (`nixvim`,
+  `packages-linux`, `packages-gui`).
+- **[`features/home-darwin.nix`](modules/features/home-darwin.nix) → `darwinModules.home`**
+  is the darwin mirror of `home.nix`. It adds the darwin-only extras on top of `common` —
+  currently [`darwin-keybindings.nix`](modules/features/darwin-keybindings.nix), which writes
+  `~/Library/KeyBindings/DefaultKeyBinding.dict` to give Cocoa apps Ctrl+Backspace /
+  Ctrl+Delete word deletion.
+
+`packages.nix` is split three ways: `packages` (cross-platform CLI/dev, imported everywhere),
+`packages-linux` (Linux-only tooling — note `vscode.fhs` *eval-errors* on darwin, it isn't
+merely absent), and `packages-gui` (desktop apps, plus the firefox `configPath` override,
+which is Linux-shaped). On the Mac, GUI apps come from `homebrew.casks` instead — that keeps
+roughly 26 GiB of app closures out of the store and puts apps where macOS expects them.
+Homebrew itself is installed by hand once; nix-darwin only drives it.
+
+**The shell wiring differs from NixOS and this is deliberate.** `home.nix` can set
+`users.users.peter.shell` because NixOS's `toShellPath` rewrites a shell package to
+`/run/current-system/sw/bin/fish`. nix-darwin has no such rewrite, and `users.users.<n>` only
+takes effect for users in `users.knownUsers` — which makes nix-darwin take ownership of an
+account it didn't create. So `home-darwin.nix` sets `environment.shells` (nix-darwin writes
+`/etc/shells` from it) and `users.users.peter.home` (home-manager reads the home directory from
+there), but **not** `.shell`. Set the login shell once by hand:
+`chsh -s /run/current-system/sw/bin/fish`. As on NixOS, `programs.fish.enable` stays off.
+
+### Writing darwin-safe feature files
+
+Every new feature file now has to answer "does this work on darwin?", and that's only checked
+when the darwin config is evaluated — so eval both hosts (see Building & validating).
+
+- Gate a `perSystem` output on the **`system` string**, not `pkgs.stdenv.hostPlatform`.
+  flake-parts derives `pkgs` from `config`, so deciding what a module defines based on `pkgs`
+  is circular and gives "infinite recursion". See [`niri.nix`](modules/features/niri.nix).
+- Guard the **inner attrset**, not the module body. A conditional top-level shape defeats
+  flake-parts' static heuristic for `perSystem.formatter` and errors with "could not determine
+  statically that no formatter is defined".
+- In an HM module, `pkgs.stdenv.hostPlatform.isDarwin` is fine — see
+  [`ghostty.nix`](modules/features/ghostty.nix) (`package = null` on darwin, since `pkgs.ghostty`
+  is Linux-only but the HM module still writes the config) and
+  [`zed.nix`](modules/features/zed.nix) (`open` vs `xdg-open` in the typst preview task).
+- `parts.nix` deliberately omits `x86_64-darwin`: nixpkgs 26.11 dropped support for it, so any
+  perSystem output for that system fails to evaluate.
+
+**Nix on the Mac:** the config assumes plain upstream Nix and manages `nix.*` itself. nix-darwin
+aborts activation if it finds `/usr/local/bin/determinate-nixd` — that check is gated on
+`nix.enable`, and the file is installed only by the Determinate *distribution*, not by upstream
+Nix or by the DetSys installer's default vanilla mode. If Determinate is ever installed, set
+`nix.enable = false` (making the `nix.*` tree inert) or add the `determinate` flake and use
+`determinateNix.enable = true` to keep settings declarative.
 
 ## Gotchas
 

@@ -6,7 +6,12 @@
       # NixOS Nerd Font logo (U+F313) + trailing space. Built from a JSON \u escape so no
       # literal private-use-area glyph lives in the source (literals get stripped by some
       # editors/round-trips, which silently loses the icon).
-      nixosLogo = "${builtins.fromJSON ''""''} ";
+      nixosLogo = "${builtins.fromJSON ''"\uf313"''} ";
+
+      # Apple Nerd Font logo (U+F179) + trailing space, same escaping rationale.
+      appleLogo = "${builtins.fromJSON ''"\uf179"''} ";
+
+      isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 
       # fish's default theme colours. The wrapper bakes `--no-config`, which skips fish's
       # own interactive default-colour setup (so typed commands/errors/autosuggestions
@@ -52,6 +57,7 @@
         os = {
           disabled = false;
           symbols.NixOS = nixosLogo;
+          symbols.Macos = appleLogo;
         };
 
         fill.symbol = " ";
@@ -95,7 +101,12 @@
           gsw = "cd ~/Programming/gsw/";
           reu = "cd ~/Programming/reu-caar/plaidlaylib/";
           unlink = "trash-put --trash-dir ~/.local/share/clitrash";
-          rebuild = "sudo nixos-rebuild switch --flake ~/nixos/#myMachine";
+          # Same repo, different host attribute and rebuild command per platform.
+          rebuild =
+            if isDarwin then
+              "sudo darwin-rebuild switch --flake ~/nixos/#myMac"
+            else
+              "sudo nixos-rebuild switch --flake ~/nixos/#myMachine";
         };
 
         configFile.content = ''

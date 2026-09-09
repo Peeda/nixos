@@ -1,11 +1,16 @@
 { self, inputs, ... }:
 {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, lib, system, ... }:
     {
-      packages.myNoctalia = inputs.wrapper-modules.wrappers.noctalia-shell.wrap {
-        settings = {
+      # A Wayland shell, so Linux-only for the same reasons as niri.nix — see the guard
+      # rationale documented there.
+      packages = lib.optionalAttrs (lib.hasSuffix "-linux" system) {
+        myNoctalia = inputs.wrapper-modules.wrappers.noctalia-shell.wrap {
+          inherit pkgs;
+          settings = {
 
+          };
         };
       };
     };

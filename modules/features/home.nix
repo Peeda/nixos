@@ -27,12 +27,13 @@
       home-manager.useUserPackages = true;
       home-manager.users.peter = {
         imports = [
-          self.homeManagerModules.ghostty
-          self.homeManagerModules.git
-          self.homeManagerModules.direnv
-          self.homeManagerModules.zed
+          # Everything portable; shared verbatim with the Mac via home-darwin.nix.
+          self.homeManagerModules.common
+          # Linux-only additions. nixvim is here rather than in `common` because
+          # wl-clipboard's wayland dependency won't evaluate on darwin.
           self.homeManagerModules.nixvim
-          self.homeManagerModules.packages
+          self.homeManagerModules.packages-linux
+          self.homeManagerModules.packages-gui
         ];
         home.stateVersion = "25.11";
       };

@@ -39,6 +39,10 @@
             model = "claude-sonnet-4-5";
           };
 
+          # "subtle": only preview edit predictions inline while holding alt, instead of
+          # the default "eager" mode that shows them whenever no LSP completion is open.
+          edit_predictions.mode = "subtle";
+
           relative_line_numbers = "enabled";
 
           buffer_font_family = "JetBrainsMono Nerd Font";

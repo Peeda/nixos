@@ -8,19 +8,20 @@
   flake.homeManagerModules.packages-linux =
     { pkgs, ... }:
     {
-      home.packages =
-        with pkgs;
-        [
-          vlc
-          conda
-          powertop
-          sysstat
-          liburing
-          zulip
-          libreoffice
-          vscode.fhs
-          gdb
-          gcc
-        ];
+      services.syncthing.enable = true;
+      services.syncthing.tray.enable = true;
+      home.packages = with pkgs; [
+        openconnect
+        vlc
+        conda
+        powertop
+        sysstat
+        liburing
+        zulip
+        libreoffice
+        vscode.fhs
+        gdb
+        gcc
+      ];
     };
 }

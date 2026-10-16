@@ -12,11 +12,16 @@
         self.nixosModules.plasma
       ];
 
+      xdg.portal = {
+        enable = true;
+        xdgOpenUsePortal = true;
+      };
+
       services.github-runners.cs1332-projects = {
         enable = true;
-        name = "peter-nixos";
+        name = "peter-nixos2";
         url = "https://github.gatech.edu/cs-1332-fall-2026/projects";
-        tokenFile = "/var/lib/github-runner/cs1332.token";
+        tokenFile = "/var/lib/github-runner/newcs1332.token";
         extraLabels = [ "nixos" ];
 
         extraPackages = with pkgs; [

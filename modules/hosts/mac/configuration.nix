@@ -34,6 +34,8 @@
       fonts.packages = with pkgs; [
         nerd-fonts.jetbrains-mono
         noto-fonts-cjk-sans
+        fira-sans
+        fira-math
       ];
 
       # Parity with the caps:escape set for Plasma in features/desktop/plasma.nix.

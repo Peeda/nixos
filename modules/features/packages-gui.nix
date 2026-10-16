@@ -25,6 +25,10 @@
           brave
           jetbrains.idea
           imhex
+          unityhub
+          jetbrains.rider
+          mono
+          dotnet-sdk
           # jetbrains-toolbox
         ]
         ++ [

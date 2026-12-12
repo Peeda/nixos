@@ -40,6 +40,25 @@
         };
       };
 
+      # Blue-light filter on New York's sun: warm from sunset to sunrise, computed offline
+      # from fixed coordinates (DST is handled by the system time zone, America/New_York).
+      # Same settings as the old Plasma night light.
+      #
+      # gammastep rather than wlsunset or noctalia's own night light: noctalia's auto
+      # schedule needs online geocoding plus weather (both off here), and on every start it
+      # runs `pkill -x wlsunset`, which would kill a separately started wlsunset.
+      services.gammastep = {
+        enable = true;
+        provider = "manual";
+        latitude = 40.7128;
+        longitude = -74.006;
+        temperature = {
+          day = 6500;
+          night = 2700;
+        };
+        settings.general.fade = 1; # ease between day and night, no hard jump
+      };
+
       home.packages = with pkgs; [
         imv # image viewer
         wl-clipboard

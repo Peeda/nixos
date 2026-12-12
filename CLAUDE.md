@@ -275,6 +275,9 @@ collisions and assertions that plain eval misses.
 
 ### (Re)install
 
+The full walkthrough, including the backup checks and first-boot checks, is in
+[`INSTALL.md`](INSTALL.md). In short:
+
 1. Boot a NixOS installer and run
    `sudo nix run github:nix-community/disko/latest -- --mode destroy,format,mount --flake github:Peeda/nixos#myMachine`.
    It asks for the LUKS passphrase.

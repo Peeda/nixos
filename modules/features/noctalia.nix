@@ -94,6 +94,9 @@
               };
 
               dock.enabled = false;
+              # The blue-light filter is gammastep (features/desktop/desktop.nix); keep
+              # noctalia's wlsunset-based night light off so the two don't fight over gamma.
+              nightLight.enabled = false;
               # No weather or geolocation lookups on a minimal box.
               location = {
                 weatherEnabled = false;

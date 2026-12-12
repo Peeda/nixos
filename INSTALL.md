@@ -29,7 +29,7 @@ sudo -E restic check --read-data-subset=10%     # re-reads 10% of the data and v
 Check that each path you'll restore is in the snapshot. Every block should list files:
 
 ```sh
-for p in /home/peter/.local/state/syncthing /home/peter/.ssh /home/peter/Sync /home/peter/nixos \
+for p in /home/peter/.local/state/syncthing /home/peter/.ssh /home/peter/Sync \
          /etc/ssh /etc/NetworkManager/system-connections \
          /var/lib/github-runner /var/lib/private/github-runner; do
   echo "== $p"; sudo -E restic ls latest "$p" | head -5
@@ -50,7 +50,7 @@ sudo rm -rf /tmp/rt
 
 - [ ] **Push the config.** The installer builds straight from GitHub:
   ```sh
-  cd ~/nixos && git status && git push origin master
+  cd ~/Sync/nixos && git status && git push origin master
   ```
 - [ ] **Make the installer USB.** Download the NixOS ISO (minimal or graphical) from
   <https://nixos.org/download>, then write it to the *installer stick*, not the backup drive:
@@ -105,7 +105,6 @@ sudo -E nix run nixpkgs#restic -- restore latest --tag pre-minimal --target $S \
   --include /home/peter/Sync \
   --include /home/peter/.local/state/syncthing \
   --include /home/peter/.ssh \
-  --include /home/peter/nixos \
   --include /home/peter/.local/share/fish \
   --include /home/peter/.config/gh \
   --include /etc/ssh \
@@ -158,7 +157,7 @@ reboot            # remove the installer stick
 
 ```sh
 cat /etc/machine-id                                   # an id, not an error
-git -C ~/nixos pull && git -C ~/nixos log -1 --oneline
+git -C ~/Sync/nixos pull && git -C ~/Sync/nixos log -1 --oneline
 syncthing cli show system | grep myID                # same device ID as before
 systemctl status github-runner-cs1332-projects        # active
 systemctl --failed                                    # ideally empty
@@ -176,7 +175,7 @@ swapon --show                                         # /.swapvol/swapfile, 8G
 
 | Task | How |
 |---|---|
-| Apply config changes | edit `~/nixos`, `git add` any new files, run `rebuild` |
+| Apply config changes | edit `~/Sync/nixos`, `git add` any new files, run `rebuild` |
 | Back up | plug in the drive, then run `backup` (restic of `/persist`) |
 | Keybinds | `Mod+Shift+/` |
 | Allow a website | add it to `allowlist` in `modules/features/browser.nix` |

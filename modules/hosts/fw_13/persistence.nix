@@ -70,7 +70,6 @@
             directory = ".ssh";
             mode = "0700";
           }
-          "nixos" # this repo
           ".local/share/fish" # shell history
           ".config/gh" # gh auth token
           ".local/share/direnv" # `direnv allow` decisions

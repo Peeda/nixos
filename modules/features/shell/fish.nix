@@ -95,7 +95,7 @@
           gsw = "cd ~/Programming/gsw/";
           reu = "cd ~/Programming/reu-caar/plaidlaylib/";
           unlink = "trash-put --trash-dir ~/.local/share/clitrash";
-          rebuild = "sudo nixos-rebuild switch --flake ~/nixos/#myMachine";
+          rebuild = "sudo nixos-rebuild switch --flake ~/Sync/nixos/#myMachine";
           # Everything worth keeping lives under /persist (the rest is wiped every boot),
           # so that one path is the whole backup. Target: the ext4 "backup" SSD's restic repo.
           backup = "sudo restic -r /run/media/peter/backup/restic backup /persist";

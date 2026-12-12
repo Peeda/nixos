@@ -221,7 +221,7 @@ before building or they'll be invisible (`does not provide attribute ...`).
 - Build the runnable shell: `nix build .#shell` then `./result/bin/fish`.
 - Build the whole system without switching:
   `nix build .#nixosConfigurations.myMachine.config.system.build.toplevel`
-- Apply: `sudo nixos-rebuild switch --flake ~/nixos/#myMachine` (aliased to `rebuild`).
+- Apply: `sudo nixos-rebuild switch --flake ~/Sync/nixos/#myMachine` (aliased to `rebuild`).
 
 - `nix flake check`
 - **Boot the real disk layout in a VM** (disko builds the LUKS+btrfs image; the passphrase is

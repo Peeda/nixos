@@ -21,6 +21,8 @@
         "https://gatech.instructure.com/*"
         "https://www.gradescope.com/*"
         "https://search.nixos.org/*"
+        "https://arxiv.org/*"
+        "https://*.arxiv.org/*"
       ];
     in
     {

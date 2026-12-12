@@ -125,7 +125,7 @@
 
                 # Launchers
                 "Mod+Return".spawn = exe pkgs.ghostty;
-                "Mod+D" = ipc "launcher" "toggle";
+                "Mod+Space" = ipc "launcher" "toggle";
                 "Mod+B".spawn = exe self.packages.${system}.lockedFirefox;
                 "Mod+P".spawn = exe pkgs.zathura;
                 "Super+Alt+L" = ipc "lockScreen" "lock";

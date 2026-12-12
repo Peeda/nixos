@@ -1,7 +1,15 @@
 # CLAUDE.md
 
 Guidance for working in this repository. This is a personal NixOS configuration for a
-Framework 13 (AMD) laptop, organized with the **dendritic pattern**. The pattern is the most
+Framework 13 (AMD) laptop, organized with the **dendritic pattern**.
+
+The machine is **minimal and ephemeral**. Root and `/home` are wiped on every boot (btrfs
+rollback), and only a whitelist under `/persist` survives (nix-community/preservation). The
+desktop is niri + noctalia, with a greetd TTY login. The only browser is a policy-locked
+Firefox. Files arrive via Syncthing. The old Plasma + macOS setup was removed; it's in git
+history before the commit that introduced this layout.
+
+The dendritic pattern is the most
 important thing to understand here and is poorly documented elsewhere, so most of this file
 explains it, grounded in the real examples in `modules/`.
 
@@ -70,11 +78,20 @@ user required.
 
 - [`modules/features/shell/fish.nix`](modules/features/shell/fish.nix) → `packages.shell`:
   wraps fish (with starship inlined and CLI tools bundled onto its own PATH via `runtimePkgs`).
-  Runnable with `nix run .#shell` / `nix run github:Peeda/nixconf#shell`.
-- [`modules/features/niri.nix`](modules/features/niri.nix) → `packages.myNiri`, and
-  [`modules/features/noctalia.nix`](modules/features/noctalia.nix) → `packages.myNoctalia`.
+  Runnable with `nix run .#shell` / `nix run github:Peeda/nixos#shell`.
+- [`modules/features/niri.nix`](modules/features/niri.nix) → `packages.myNiri`: the
+  compositor with its whole config. The wrapper *replaces* niri's default config, so every
+  keybind must be listed there. It spawns programs by absolute store path.
+- [`modules/features/noctalia.nix`](modules/features/noctalia.nix) → `packages.myNoctalia`:
+  the whole desktop shell (bar, launcher, notifications, OSD, lock screen, idle). niri starts
+  it and binds keys to its IPC (`noctalia-shell ipc call <target> <fn>`). Its settings are a
+  read-only store file, so changes made in its settings GUI are not saved; mirror them here.
+- [`modules/features/browser.nix`](modules/features/browser.nix) → `packages.lockedFirefox`:
+  `pkgs.wrapFirefox … { extraPolicies }`. A URL allowlist (`WebsiteFilter`) and blocked
+  devtools/about:config/extensions are baked into the package. Edit the `allowlist` at the
+  top.
 
-All use `inputs.wrapper-modules.wrappers.<program>.wrap { inherit pkgs; ... }`. Only some
+The fish and niri packages use `inputs.wrapper-modules.wrappers.<program>.wrap { inherit pkgs; ... }`. Only some
 programs have wrappers (fish, starship, niri, alacritty, kitty, … — but **not** ghostty). To
 find the exact options a wrapper accepts, read its `module.nix` in the `nix-wrapper-modules`
 source (e.g. the fish wrapper exposes `configFile.content`, `shellAliases`, `abbreviations`,
@@ -87,48 +104,47 @@ them portable and reusable.
 
 Examples: [`ghostty.nix`](modules/features/ghostty.nix),
 [`git.nix`](modules/features/git.nix), [`direnv.nix`](modules/features/direnv.nix),
-[`zed.nix`](modules/features/zed.nix), [`nixvim.nix`](modules/features/nixvim.nix),
-[`packages.nix`](modules/features/packages.nix).
+[`nixvim.nix`](modules/features/nixvim.nix), [`packages.nix`](modules/features/packages.nix),
+[`packages-linux.nix`](modules/features/packages-linux.nix) (Syncthing),
+[`desktop/desktop.nix`](modules/features/desktop/desktop.nix) (zathura, imv, cursor).
+
+**The rice** lives in [`theme.nix`](modules/features/theme.nix) as `flake.lib.theme`: a
+Gruvbox Dark Hard palette, the Departure Mono pixel font, and matching built-in scheme names.
+niri, noctalia, ghostty and zathura all read it through `self.lib.theme`, so a retheme means
+editing that one file. `flake.lib` needs no declaration in `parts.nix` because it isn't
+merged from several files.
 
 They do nothing on their own — they must be imported into a real HM user (see `home.nix` below).
 
 ### 3. NixOS modules — `flake.nixosModules.<name>`
 System-level configuration.
-[`modules/features/desktop/plasma.nix`](modules/features/desktop/plasma.nix) enables SDDM +
-Plasma 6 and (via plasma-manager) declaratively configures Plasma for peter. Host hardware and
-the host aggregate live under [`modules/hosts/fw_13/`](modules/hosts/fw_13/).
+[`modules/features/desktop/niri-session.nix`](modules/features/desktop/niri-session.nix)
+enables `programs.niri` with the wrapped package (session, portals, polkit), greetd+tuigreet,
+and upower (noctalia's battery widget). Host hardware, disk layout, rollback, persistence and the host aggregate
+live under [`modules/hosts/fw_13/`](modules/hosts/fw_13/).
 
 ## How a host is assembled
 
 ```
-flake.nixosConfigurations.myMachine            # hosts/fw_13/default.nix
-  └── self.nixosModules.myMachineConfiguration # hosts/fw_13/configuration.nix
+flake.nixosConfigurations.myMachine              # hosts/fw_13/default.nix
+  └── self.nixosModules.myMachineConfiguration   # hosts/fw_13/configuration.nix
         imports = [
-          self.nixosModules.myMachineHardware  # hosts/fw_13/hardware.nix
-          self.nixosModules.home               # features/home.nix
-          self.nixosModules.plasma             # features/desktop/plasma.nix
+          self.nixosModules.myMachineHardware    # hosts/fw_13/hardware.nix
+          self.nixosModules.myMachineDisko       # hosts/fw_13/disko.nix    (partitions + fileSystems)
+          self.nixosModules.myMachineRollback    # hosts/fw_13/rollback.nix (wipe / each boot)
+          self.nixosModules.myMachinePersistence # hosts/fw_13/persistence.nix (THE WHITELIST)
+          self.nixosModules.home                 # features/home.nix
+          self.nixosModules.niriSession          # features/desktop/niri-session.nix
         ];
 ```
 
 - [`hosts/fw_13/configuration.nix`](modules/hosts/fw_13/configuration.nix) holds **only
-  host/system config** (bootloader, networking, users, fonts, tmpfiles, …) plus those imports.
+  host/system config**: bootloader, networking, users, the GitHub runner, and so on, plus
+  those imports.
 - [`features/home.nix`](modules/features/home.nix) is the **bridge** between the portable HM
   modules and the actual user. It imports the Home Manager NixOS module, sets `useGlobalPkgs` /
-  `useUserPackages`, and wires the portable modules into peter:
-
-  ```nix
-  home-manager.users.peter = {
-    imports = [
-      self.homeManagerModules.ghostty
-      self.homeManagerModules.git
-      self.homeManagerModules.direnv
-      self.homeManagerModules.zed
-      self.homeManagerModules.nixvim
-      self.homeManagerModules.packages
-    ];
-    home.stateVersion = "25.11";
-  };
-  ```
+  `useUserPackages`, and lists the portable modules in `home-manager.users.peter.imports`
+  (git, direnv, ghostty, nixvim, packages, packages-linux, desktop).
 
 ### The shell is the "single source of truth" pattern
 peter's **login shell is the wrapped package**, not a separate Home Manager `programs.fish`.
@@ -189,6 +205,9 @@ NixOS's `/etc/fish` env setup — the wrapper sets `fish_color_*` itself and inh
   It's immediately available as `nix run .#<name>`.
 - **New system-level config:** `flake.nixosModules.<name>`, then import it in
   `configuration.nix`.
+- **Keep something across reboots:** add it to
+  [`hosts/fw_13/persistence.nix`](modules/hosts/fw_13/persistence.nix) (see below).
+- **Allow a website:** add it to `allowlist` in [`browser.nix`](modules/features/browser.nix).
 - The **name** in `flake.<kind>.<name>` / `packages.<name>` is the merge/lookup key. It does not
   need to match the filename, but keep them aligned for sanity.
 
@@ -204,84 +223,72 @@ before building or they'll be invisible (`does not provide attribute ...`).
   `nix build .#nixosConfigurations.myMachine.config.system.build.toplevel`
 - Apply: `sudo nixos-rebuild switch --flake ~/nixos/#myMachine` (aliased to `rebuild`).
 
-The Mac config evaluates fine *from Linux* as long as nothing is built, so check both hosts:
-
-- `nix eval .#darwinConfigurations.myMac.system.drvPath`
-- `nix eval .#darwinConfigurations.myMac.config.home-manager.users.peter.home.path.drvPath`
-- `nix flake check --all-systems` (plain `nix flake check` silently skips darwin)
-
-On the Mac, first run is `nix run nix-darwin -- switch --flake ~/nixos#myMac`; after that
-`rebuild` resolves to `darwin-rebuild` (the alias in `shell/fish.nix` is platform-aware).
+- `nix flake check`
+- **Boot the real disk layout in a VM** (disko builds the LUKS+btrfs image; the passphrase is
+  `disko`, and both `peter` and `root` log in with password `test`, set by `virtualisation.vmVariantWithDisko` in
+  `configuration.nix`):
+  `nix run .#nixosConfigurations.myMachine.config.system.build.vmWithDisko`
+  Use this to test rollback/persistence changes: touch files, reboot, and see what survived.
+  The terminal you launch from is the VM's *serial* console (text only). The desktop is
+  in the QEMU window (virtio-vga-gl), where tuigreet appears; log in there to start niri.
+  Super reaches the guest only while QEMU holds the keyboard: hover the window
+  (`grab-on-hover`), or press Ctrl+Alt+G to grab or release.
 
 Prefer an eval or `build` before suggesting `switch`. A successful build of the toplevel
-includes the Home Manager generation, which is where plasma-manager and HM modules are actually
-rendered — so it catches collisions/assertions that plain eval misses.
+includes the Home Manager generation, where HM modules are actually rendered, so it catches
+collisions and assertions that plain eval misses.
 
-## The macOS host
+## Ephemeral root & persistence
 
-The flake builds a second host, `darwinConfigurations.myMac` (Apple Silicon, user `peter`),
-from the same feature files. Three things make that work:
+- **Disk** ([`disko.nix`](modules/hosts/fw_13/disko.nix)): GPT on the NVMe *by-id* (never
+  `/dev/sdX`; the external backup SSD must be unreachable). It has a 1G ESP and LUKS
+  `cryptroot` containing btrfs subvolumes `@root` (/), `@nix`, `@persist`
+  (`neededForBoot`) and `@swap` (8G swapfile). disko also generates the `fileSystems`, which
+  is why `hardware.nix` has no UUIDs.
+- **Wipe** ([`rollback.nix`](modules/hosts/fw_13/rollback.nix)): a systemd-initrd service
+  runs before `sysroot.mount`. It moves `@root` to `old_roots/<timestamp>` and creates a
+  fresh empty `@root`. It also deletes old roots after 14 days, recursing into nested
+  subvolumes. `/home` is inside `@root`, so it is wiped too. To recover a forgotten file:
+  `sudo mkdir -p /tmp/btrfs && sudo mount -o subvol=/ /dev/mapper/cryptroot /tmp/btrfs`, then
+  `ls /tmp/btrfs/old_roots`. (`/mnt` does not exist on a fresh root.)
+- **Whitelist** ([`persistence.nix`](modules/hosts/fw_13/persistence.nix)):
+  nix-community/preservation, the successor to impermanence. It needs
+  `boot.initrd.systemd.enable`, and generates mount units instead of activation scripts.
+  System paths are absolute; `users.peter` paths are relative to `~`.
+  - **When adding a path**, copy its current contents into `/persist/<path>` *before*
+    rebooting. Otherwise the bind mount starts empty.
+  - **Parent dirs** of persisted user paths need a `systemd.tmpfiles` entry. Without one
+    they're created `root:root`; see the existing ones for `~/.config`, `~/.local` and so
+    on.
+  - **`/etc/machine-id`** is symlinked, with a firstboot seed and a
+    `systemd-machine-id-commit` override. This is preservation's "firstboot" recipe; don't
+    simplify it to a bind mount.
+- **Passwords**: `users.mutableUsers = false` and `hashedPasswordFile =
+  /persist/secrets/peter.hash`. `passwd` changes would be wiped, so create the hash with
+  `mkpasswd -m yescrypt | sudo tee /persist/secrets/peter.hash`.
+- **GitHub runner**: uses `DynamicUser`, so its registration lives in
+  `/var/lib/private/github-runner/…` and its token in `/var/lib/github-runner/`. Both are
+  whitelisted.
+- **Backups**: `backup` (fish alias) runs restic of `/persist` to the external SSD's repo at
+  `/run/media/peter/backup/restic`. Everything worth keeping is under `/persist` by
+  construction.
 
-- **`flake.darwinModules`** is declared in `parts.nix` next to `homeManagerModules`, for the
-  same reason: flake-parts declares neither, and without a declaration multiple files setting
-  it fail to merge.
-- **[`features/common.nix`](modules/features/common.nix) → `homeManagerModules.common`** is
-  the shared HM profile — git, direnv, zed, ghostty, packages. Both bridges import it, so the
-  hosts can't drift. `home.nix` adds the Linux-only extras on top (`nixvim`,
-  `packages-linux`, `packages-gui`).
-- **[`features/home-darwin.nix`](modules/features/home-darwin.nix) → `darwinModules.home`**
-  is the darwin mirror of `home.nix`. It adds the darwin-only extras on top of `common` —
-  currently [`darwin-keybindings.nix`](modules/features/darwin-keybindings.nix), which writes
-  `~/Library/KeyBindings/DefaultKeyBinding.dict` to give Cocoa apps Ctrl+Backspace /
-  Ctrl+Delete word deletion.
+### (Re)install
 
-`packages.nix` is split three ways: `packages` (cross-platform CLI/dev, imported everywhere),
-`packages-linux` (Linux-only tooling — note `vscode.fhs` *eval-errors* on darwin, it isn't
-merely absent), and `packages-gui` (desktop apps, plus the firefox `configPath` override,
-which is Linux-shaped). On the Mac, GUI apps come from `homebrew.casks` instead — that keeps
-roughly 26 GiB of app closures out of the store and puts apps where macOS expects them.
-Homebrew itself is installed by hand once; nix-darwin only drives it.
-
-**The shell wiring differs from NixOS and this is deliberate.** `home.nix` can set
-`users.users.peter.shell` because NixOS's `toShellPath` rewrites a shell package to
-`/run/current-system/sw/bin/fish`. nix-darwin has no such rewrite, and `users.users.<n>` only
-takes effect for users in `users.knownUsers` — which makes nix-darwin take ownership of an
-account it didn't create. So `home-darwin.nix` sets `environment.shells` (nix-darwin writes
-`/etc/shells` from it) and `users.users.peter.home` (home-manager reads the home directory from
-there), but **not** `.shell`. Set the login shell once by hand:
-`chsh -s /run/current-system/sw/bin/fish`. As on NixOS, `programs.fish.enable` stays off.
-
-### Writing darwin-safe feature files
-
-Every new feature file now has to answer "does this work on darwin?", and that's only checked
-when the darwin config is evaluated — so eval both hosts (see Building & validating).
-
-- Gate a `perSystem` output on the **`system` string**, not `pkgs.stdenv.hostPlatform`.
-  flake-parts derives `pkgs` from `config`, so deciding what a module defines based on `pkgs`
-  is circular and gives "infinite recursion". See [`niri.nix`](modules/features/niri.nix).
-- Guard the **inner attrset**, not the module body. A conditional top-level shape defeats
-  flake-parts' static heuristic for `perSystem.formatter` and errors with "could not determine
-  statically that no formatter is defined".
-- In an HM module, `pkgs.stdenv.hostPlatform.isDarwin` is fine — see
-  [`ghostty.nix`](modules/features/ghostty.nix) (`package = null` on darwin, since `pkgs.ghostty`
-  is Linux-only but the HM module still writes the config) and
-  [`zed.nix`](modules/features/zed.nix) (`open` vs `xdg-open` in the typst preview task).
-- `parts.nix` deliberately omits `x86_64-darwin`: nixpkgs 26.11 dropped support for it, so any
-  perSystem output for that system fails to evaluate.
-
-**Nix on the Mac:** the config assumes plain upstream Nix and manages `nix.*` itself. nix-darwin
-aborts activation if it finds `/usr/local/bin/determinate-nixd` — that check is gated on
-`nix.enable`, and the file is installed only by the Determinate *distribution*, not by upstream
-Nix or by the DetSys installer's default vanilla mode. If Determinate is ever installed, set
-`nix.enable = false` (making the `nix.*` tree inert) or add the `determinate` flake and use
-`determinateNix.enable = true` to keep settings declarative.
+1. Boot a NixOS installer and run
+   `sudo nix run github:nix-community/disko/latest -- --mode destroy,format,mount --flake github:Peeda/nixos#myMachine`.
+   It asks for the LUKS passphrase.
+2. Restore the whitelisted paths from the restic backup into `/mnt/persist/<same path>`,
+   `chown -R 1000:100 /mnt/persist/home/peter`, and write
+   `/mnt/persist/secrets/peter.hash`.
+3. Run `sudo nixos-install --flake github:Peeda/nixos#myMachine --no-root-passwd`.
 
 ## Gotchas
 
 - Don't reintroduce `home-manager.users.peter.*` inside feature files — keep HM features
   user-agnostic (`programs.*` directly) and let `home.nix` do the wiring.
-- plasma-manager settings in `plasma.nix` are **declarative**: changes made later in Plasma's
-  System Settings GUI won't persist unless mirrored here. The touchpad entry is pinned to this
-  laptop's device id, so it's host-specific by design.
+- Anything configured through a GUI, or written to `~`, is gone after a reboot unless its
+  path is whitelisted. This is the point of the branch; when something "forgets" its
+  settings, check `persistence.nix` first.
 - The wrapped `shell` must bundle its own tools via `runtimePkgs`; relying on the host's
   packages would break portability (`nix run` on another machine).

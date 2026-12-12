@@ -8,11 +8,6 @@
       # editors/round-trips, which silently loses the icon).
       nixosLogo = "${builtins.fromJSON ''"\uf313"''} ";
 
-      # Apple Nerd Font logo (U+F179) + trailing space, same escaping rationale.
-      appleLogo = "${builtins.fromJSON ''"\uf179"''} ";
-
-      isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
-
       # fish's default theme colours. The wrapper bakes `--no-config`, which skips fish's
       # own interactive default-colour setup (so typed commands/errors/autosuggestions
       # would otherwise render plain white). Set them explicitly to restore the stock look
@@ -57,7 +52,6 @@
         os = {
           disabled = false;
           symbols.NixOS = nixosLogo;
-          symbols.Macos = appleLogo;
         };
 
         fill.symbol = " ";
@@ -101,12 +95,10 @@
           gsw = "cd ~/Programming/gsw/";
           reu = "cd ~/Programming/reu-caar/plaidlaylib/";
           unlink = "trash-put --trash-dir ~/.local/share/clitrash";
-          # Same repo, different host attribute and rebuild command per platform.
-          rebuild =
-            if isDarwin then
-              "sudo darwin-rebuild switch --flake ~/nixos/#myMac"
-            else
-              "sudo nixos-rebuild switch --flake ~/nixos/#myMachine";
+          rebuild = "sudo nixos-rebuild switch --flake ~/nixos/#myMachine";
+          # Everything worth keeping lives under /persist (the rest is wiped every boot),
+          # so that one path is the whole backup. Target: the ext4 "backup" SSD's restic repo.
+          backup = "sudo restic -r /run/media/peter/backup/restic backup /persist";
         };
 
         configFile.content = ''

@@ -1,164 +1,25 @@
-{ self, inputs, ... }:
+{ self, ... }:
 {
+  # Minimal, ephemeral Framework 13. / and /home are wiped every boot (rollback.nix); what
+  # survives is decided by the whitelist in persistence.nix.
   flake.nixosModules.myMachineConfiguration =
     { pkgs, lib, ... }:
     {
-      # Edit this configuration file to define what should be installed on
-      # your system.  Help is available in the configuration.nix(5) man page
-      # and in the NixOS manual (accessible by running ‘nixos-help’).
       imports = [
         self.nixosModules.myMachineHardware
+        self.nixosModules.myMachineDisko
+        self.nixosModules.myMachineRollback
+        self.nixosModules.myMachinePersistence
         self.nixosModules.home
-        self.nixosModules.plasma
+        self.nixosModules.niriSession
       ];
 
-      xdg.portal = {
-        enable = true;
-        xdgOpenUsePortal = true;
-      };
+      networking.hostName = "fw-minimal";
 
-      services.github-runners.cs1332-projects = {
-        enable = true;
-        name = "peter-nixos2";
-        url = "https://github.gatech.edu/cs-1332-fall-2026/projects";
-        tokenFile = "/var/lib/github-runner/newcs1332.token";
-        extraLabels = [ "nixos" ];
-
-        extraPackages = with pkgs; [
-          jdk25 # base.jar needs class file v69
-          (python3.withPackages (ps: [ ps.pytz ])) # run_autograder imports pytz
-          gawk # run_all.sh preflight parses javac -version
-          gnugrep
-          gnused
-          findutils
-        ];
-      };
-
-      services.xserver.videoDrivers = [
-        "displaylink"
-        "modesetting"
-      ];
-
-      boot.extraModprobeConfig = ''
-        options usb-storage quirks=13fe:6500:u
-        options evdi initial_device_count=4
-      '';
-      # Bootloader.
-      boot.loader.systemd-boot.enable = true;
-      boot.loader.efi.canTouchEfiVariables = true;
-
-      powerManagement.powertop.enable = true;
-
-      boot.kernelParams = [
-        "i2c_designware.polling_mode=Y"
-        "amdgpu.dcdebugmask=0x10"
-      ];
-
-      networking.firewall.enable = false;
-
-      time.hardwareClockInLocalTime = true;
-      hardware.bluetooth = {
-        enable = true;
-        powerOnBoot = false;
-      };
-
-      fileSystems."/mnt" = {
-        device = "tmpfs";
-        fsType = "tmpfs";
-        options = [
-          "size=5G"
-          "mode=0755"
-        ];
-      };
-
-      systemd.tmpfiles.rules = [
-        "d /mnt/ssd0 0777 root root -"
-        "d /mnt/ssd1 0777 root root -"
-        "d /mnt/ssd2 0777 root root -"
-        "d /mnt/ssd3 0777 root root -"
-        "d /mnt/ssd4 0777 root root -"
-        "d /mnt/ssd5 0777 root root -"
-        "d /mnt/ssd6 0777 root root -"
-        "d /mnt/ssd7 0777 root root -"
-        "d /mnt/ssd8 0777 root root -"
-        "d /mnt/ssd9 0777 root root -"
-        "d /mnt/ssd10 0777 root root -"
-        "d /mnt/ssd11 0777 root root -"
-        "d /mnt/ssd12 0777 root root -"
-        "d /mnt/ssd13 0777 root root -"
-        "d /mnt/ssd14 0777 root root -"
-        "d /mnt/ssd15 0777 root root -"
-        "d /mnt/ssd16 0777 root root -"
-        "d /mnt/ssd17 0777 root root -"
-        "d /mnt/ssd18 0777 root root -"
-        "d /mnt/ssd19 0777 root root -"
-        "d /mnt/ssd20 0777 root root -"
-        "d /mnt/ssd21 0777 root root -"
-        "d /mnt/ssd22 0777 root root -"
-        "d /mnt/ssd23 0777 root root -"
-        "d /mnt/ssd24 0777 root root -"
-        "d /mnt/ssd25 0777 root root -"
-        "d /mnt/ssd26 0777 root root -"
-        "d /mnt/ssd27 0777 root root -"
-        "d /mnt/ssd28 0777 root root -"
-        "d /mnt/ssd29 0777 root root -"
-        "d /mnt/ssd30 0777 root root -"
-      ];
-
-      nix.settings.experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
-
-      networking.hostName = "nixos"; # Define your hostname.
-      # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
-
-      # Configure network proxy if necessary
-      # networking.proxy.default = "http://user:password@proxy:port/";
-      # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
-
-      # Enable networking
-      networking.networkmanager.enable = true;
-
-      # Set your time zone.
-      time.timeZone = "America/New_York";
-
-      # Select internationalisation properties.
-      i18n.defaultLocale = "en_US.UTF-8";
-
-      i18n.extraLocaleSettings = {
-        LC_ADDRESS = "en_US.UTF-8";
-        LC_IDENTIFICATION = "en_US.UTF-8";
-        LC_MEASUREMENT = "en_US.UTF-8";
-        LC_MONETARY = "en_US.UTF-8";
-        LC_NAME = "en_US.UTF-8";
-        LC_NUMERIC = "en_US.UTF-8";
-        LC_PAPER = "en_US.UTF-8";
-        LC_TELEPHONE = "en_US.UTF-8";
-        LC_TIME = "en_US.UTF-8";
-      };
-
-      # X11/Plasma/SDDM live in self.nixosModules.plasma (modules/features/desktop/plasma.nix).
-
-      # Configure keymap in X11
-      services.xserver.xkb = {
-        layout = "us";
-        variant = "";
-      };
-
-      # Enable CUPS to print documents.
-      services.printing.enable = true;
-
-      # Enable sound with pipewire.
-      services.pulseaudio.enable = false;
-      security.rtkit.enable = true;
-      services.pipewire = {
-        enable = true;
-        alsa.enable = true;
-        alsa.support32Bit = true;
-        pulse.enable = true;
-      };
-
+      # /etc/shadow is wiped with the rest of /, so passwords can't be set imperatively
+      # (`passwd` changes would vanish at reboot). The hash lives on /persist instead:
+      #   mkpasswd -m yescrypt | sudo tee /persist/secrets/peter.hash
+      users.mutableUsers = false;
       users.users.peter = {
         isNormalUser = true;
         description = "peter";
@@ -166,34 +27,99 @@
           "networkmanager"
           "wheel"
         ];
-        packages = with pkgs; [
-          kdePackages.kate
+        hashedPasswordFile = "/persist/secrets/peter.hash";
+      };
+      # No root password: use sudo from peter.
+      users.users.root.hashedPassword = "!";
+
+      services.github-runners.cs1332-projects = {
+        enable = true;
+        name = "peter-nixos2";
+        url = "https://github.gatech.edu/cs-1332-fall-2026/projects";
+        # Persisted via /var/lib/github-runner in persistence.nix.
+        tokenFile = "/var/lib/github-runner/newcs1332.token";
+        extraLabels = [ "nixos" ];
+
+        extraPackages = with pkgs; [
+          jdk25 # base.jar needs class file v69
+          (python3.withPackages (ps: [ ps.pytz ])) # run_autograder imports pytz
+          ast-grep # run_autograder's hidden "Code review:" flags
+          zip # ci/preflight.sh: homework zip_autograder.py and the handouts shell out to it
+          gawk # run_all.sh preflight parses javac -version
+          gnugrep
+          gnused
+          findutils
         ];
       };
 
-      # firefox + user GUI apps live in self.homeManagerModules.packages (modules/features/packages.nix).
+      boot.loader.systemd-boot.enable = true;
+      boot.loader.efi.canTouchEfiVariables = true;
+
+      boot.kernelParams = [
+        "i2c_designware.polling_mode=Y"
+        "amdgpu.dcdebugmask=0x10"
+      ];
+
+      powerManagement.powertop.enable = true;
+
+      networking.networkmanager.enable = true;
+      networking.networkmanager.plugins = [ pkgs.networkmanager-openconnect ];
+      networking.firewall.enable = false;
+
+      hardware.bluetooth = {
+        enable = true;
+        powerOnBoot = false;
+      };
+
+      time.timeZone = "America/New_York";
+      time.hardwareClockInLocalTime = true;
+      i18n.defaultLocale = "en_US.UTF-8";
+
+      services.pulseaudio.enable = false;
+      security.rtkit.enable = true;
+      services.pipewire = {
+        enable = true;
+        alsa.enable = true;
+        pulse.enable = true;
+      };
+
+      nix.settings.experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
       nixpkgs.config.allowUnfree = true;
 
-      environment.systemPackages = [
-        (pkgs.writeShellScriptBin "clear-ssds" ''
-          for dir in /mnt/ssd*/; do
-            echo "Clearing $dir"
-            rm -rf "$dir"/*
-          done
-          echo "Done"
-        '')
-      ];
-      fonts.packages = with pkgs; [
-        corefonts
-        nerd-fonts.jetbrains-mono
-        noto-fonts-cjk-sans
-      ];
-      # `rebuild` and the rest of peter's interactive aliases live in the wrapped shell
-      # (modules/features/shell/fish.nix) — the login shell runs with --no-config, so
-      # environment.shellAliases would not reach it anyway.
+      # System-wide (not HM) so `sudo restic` finds it — see the `backup` alias in
+      # shell/fish.nix.
+      environment.systemPackages = [ pkgs.restic ];
 
-      services.openssh.enable = true;
-      system.stateVersion = "25.11"; # Did you read the comment?
+      fonts.packages = [
+        pkgs.nerd-fonts.departure-mono # the rice's pixel font (features/theme.nix)
+        pkgs.nerd-fonts.jetbrains-mono
+      ];
 
+      # Only for `nix run .#nixosConfigurations.myMachine.config.system.build.vmWithDisko`
+      # (boots this exact disk layout in QEMU; the LUKS passphrase there is "disko").
+      # Serial console + a throwaway password, since /persist/secrets doesn't exist in the VM.
+      virtualisation.vmVariantWithDisko = {
+        boot.kernelParams = [ "console=ttyS0,115200" ];
+        users.users.peter.hashedPasswordFile = lib.mkForce null;
+        users.users.peter.password = "test";
+        users.users.root.hashedPassword = lib.mkForce null;
+        users.users.root.password = "test";
+        virtualisation.memorySize = 4096;
+        virtualisation.cores = 4;
+        # niri needs a GPU it can render on; QEMU's default VGA has none. virtio-vga-gl +
+        # virgl passes rendering through to the host's GPU.
+        virtualisation.qemu.options = [
+          "-vga none"
+          "-device virtio-vga-gl"
+          "-display gtk,gl=on,grab-on-hover=on"
+        ];
+        services.github-runners.cs1332-projects.enable = lib.mkForce false;
+      };
+
+      # Fresh install on this branch, so the release it was installed with.
+      system.stateVersion = "26.11";
     };
 }

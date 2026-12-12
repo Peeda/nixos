@@ -7,32 +7,22 @@
 
     wrapper-modules.url = "github:BirdeeHub/nix-wrapper-modules";
 
-    nix-darwin = {
-      url = "github:nix-darwin/nix-darwin";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    plasma-manager = {
-      url = "github:nix-community/plasma-manager";
+    # Declarative partitioning: generates both the format script and fileSystems.*.
+    disko = {
+      url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
     };
+
+    # Impermanence successor: persists a whitelist from /persist via systemd(-initrd) units.
+    preservation.url = "github:nix-community/preservation";
 
     nixvim = {
       url = "github:Peeda/Nixvim";
-    };
-
-    zen-browser = {
-      url = "github:0xc000022070/zen-browser-flake";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        home-manager.follows = "home-manager";
-      };
     };
   };
 

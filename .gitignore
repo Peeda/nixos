@@ -1,2 +1,5 @@
 result
 result-*
+# VM artifacts from `nix run ...vmWithDisko`
+*-efi-vars.fd
+*.qcow2

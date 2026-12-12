@@ -77,11 +77,13 @@
                   urgent-color = c.red;
                 };
                 shadow.off = _: { };
-                default-column-width.proportion = 0.5;
+                # New windows open full width; Mod+R cycles down through the presets.
+                default-column-width.proportion = 1.0;
                 preset-column-widths = [
                   { proportion = 0.33333; }
                   { proportion = 0.5; }
                   { proportion = 0.66667; }
+                  { proportion = 1.0; }
                 ];
               };
 

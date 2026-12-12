@@ -10,7 +10,7 @@
       c = t.colors;
     in
     {
-      # PDF viewer (Mod+P). Local files only arrive via ~/Sync.
+      # PDF viewer. Local files only arrive via ~/Sync.
       programs.zathura = {
         enable = true;
         options = {

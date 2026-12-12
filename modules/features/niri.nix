@@ -36,12 +36,14 @@
               props.allow-when-locked = true;
               content = action;
             };
-            # Mod+N -> workspace N, Mod+Shift+N -> move window to workspace N (as on Plasma).
+            # Mod+key -> workspace N, Mod+Shift+key -> move window to workspace N.
+            # 1-5 on the number row, then 6-8 on I, O, P.
+            workspaceKeys = map toString (lib.range 1 5) ++ [ "I" "O" "P" ];
             workspaceBinds = lib.mergeAttrsList (
-              map (n: {
-                "Mod+${toString n}".focus-workspace = n;
-                "Mod+Shift+${toString n}".move-column-to-workspace = n;
-              }) (lib.range 1 5)
+              lib.imap1 (n: key: {
+                "Mod+${key}".focus-workspace = n;
+                "Mod+Shift+${key}".move-column-to-workspace = n;
+              }) workspaceKeys
             );
           in
           inputs.wrapper-modules.wrappers.niri.wrap {
@@ -131,7 +133,6 @@
                 "Mod+Return".spawn = exe pkgs.ghostty;
                 "Mod+Space" = ipc "launcher" "toggle";
                 "Mod+B".spawn = exe self.packages.${system}.lockedFirefox;
-                "Mod+P".spawn = exe pkgs.zathura;
                 "Super+Alt+L" = ipc "lockScreen" "lock";
                 "Mod+Escape" = ipc "sessionMenu" "toggle";
                 "Mod+N" = ipc "notifications" "toggleHistory";
@@ -161,7 +162,6 @@
                 "Mod+Minus".set-column-width = "-10%";
                 "Mod+Equal".set-column-width = "+10%";
                 "Mod+V".toggle-window-floating = _: { };
-                "Mod+O".toggle-overview = _: { };
 
                 # Screenshots (to clipboard + ~/Pictures/Screenshots)
                 "Print".screenshot = _: { };
@@ -179,7 +179,6 @@
 
                 # Session
                 "Mod+Shift+E".quit = _: { };
-                "Mod+Shift+P".power-off-monitors = _: { };
               };
             };
           };

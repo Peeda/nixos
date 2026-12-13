@@ -45,8 +45,15 @@
           extraPolicies = {
             WebsiteFilter = {
               Block = [ "<all_urls>" ];
+              # HTTPS-only mode loads a typed "arxiv.org" as http:// and upgrades it, but the
+              # filter sees the http:// URL first, so every https entry gets an http twin.
               # file:// keeps PDFs and other local files openable in pdf.js.
-              Exceptions = allowlist ++ [ "file:///*" ];
+              Exceptions =
+                allowlist
+                ++ map (lib.replaceStrings [ "https://" ] [ "http://" ]) (
+                  lib.filter (lib.hasPrefix "https://") allowlist
+                )
+                ++ [ "file:///*" ];
             };
 
             # Close the obvious escape hatches.
@@ -107,12 +114,14 @@
               Locked = true;
             };
             DisableFeedbackCommands = true;
+            NewTabPage = false; # blank new tabs instead of Firefox Home
 
-            # Dark mode: the built-in dark theme for the UI, and prefers-color-scheme: dark
-            # for pages (0 = dark). pdf.js follows the page setting.
+            # Dark mode. The default theme follows the system, so tell Firefox the system is dark
+            # (there's no GTK dark setting under niri). Pages get prefers-color-scheme: dark
+            # (0 = dark), and pdf.js follows that.
             Preferences = {
-              "extensions.activeThemeID" = {
-                Value = "firefox-compact-dark@mozilla.org";
+              "ui.systemUsesDarkTheme" = {
+                Value = 1;
                 Status = "locked";
               };
               "layout.css.prefers-color-scheme.content-override" = {

@@ -1,8 +1,10 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   perSystem =
     { pkgs, ... }:
     let
+      c = self.lib.theme.colors;
+
       # NixOS Nerd Font logo (U+F313) + trailing space. Built from a JSON \u escape so no
       # literal private-use-area glyph lives in the source (literals get stripped by some
       # editors/round-trips, which silently loses the icon).
@@ -49,8 +51,10 @@
       starshipConfig = (pkgs.formats.toml { }).generate "starship.toml" {
         format = "$os$username$hostname$directory$rust$fill$cmd_duration $time$line_break$character";
 
+        # Colours from the rice palette (features/theme.nix).
         os = {
           disabled = false;
+          style = "bold ${c.accent}";
           symbols.NixOS = nixosLogo;
         };
 
@@ -59,29 +63,43 @@
         username = {
           show_always = true;
           disabled = false;
-          style_user = "#cba6f7 bold";
-          format = ''[\[](red)[$user]($style)@'';
+          style_user = "${c.tertiary} bold";
+          format = ''[\[](${c.accent})[$user]($style)[@](${c.muted})'';
         };
 
         hostname = {
           ssh_only = false;
-          style = "#f2cdcd bold";
-          format = ''[computer]($style)[\]](red) [taking a gander at ](#eff1f5)'';
+          style = "${c.secondary} bold";
+          format = ''[computer]($style)[\]](${c.accent}) [taking a gander at ](${c.fg})'';
         };
 
         directory = {
-          style = "#74c7ec bold underline";
+          style = "${c.accent} bold underline";
           truncation_length = 2;
+        };
+
+        cmd_duration.style = c.muted;
+
+        character = {
+          success_symbol = "[❯](bold ${c.accent})";
+          error_symbol = "[❯](bold ${c.error})";
         };
 
         git_branch = {
           symbol = " ";
           format = ''\[[$symbol$branch]($style)\]'';
+          style = "bold ${c.secondary}";
         };
 
-        git_status.format = ''([\[$all_status$ahead_behind\]]($style))'';
+        git_status = {
+          format = ''([\[$all_status$ahead_behind\]]($style))'';
+          style = "bold ${c.error}";
+        };
 
-        rust.format = ''\[[$symbol($version)]($style)\]'';
+        rust = {
+          format = ''\[[$symbol($version)]($style)\]'';
+          style = "bold ${c.secondary}";
+        };
       };
     in
     {
@@ -116,7 +134,11 @@
           ${fishColors}
           set -gx STARSHIP_CONFIG ${starshipConfig}
           ${pkgs.starship}/bin/starship init fish | source
-          krabby random 1-5 --no-gmax --no-regional
+          # Interactive only: output from a non-interactive shell (`ssh host cmd`) breaks
+          # scp/sftp/rsync.
+          if status is-interactive
+            krabby random 1-5 --no-gmax --no-regional
+          end
         '';
 
         # Tools referenced by the aliases / interactive init, made available on the

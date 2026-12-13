@@ -10,6 +10,7 @@
         self.nixosModules.myMachineDisko
         self.nixosModules.myMachineRollback
         self.nixosModules.myMachinePersistence
+        self.nixosModules.myMachineSsh
         self.nixosModules.home
         self.nixosModules.niriSession
       ];
@@ -56,7 +57,7 @@
       boot.loader.efi.canTouchEfiVariables = true;
 
       boot.kernelParams = [
-        "i2c_designware.polling_mode=Y"
+        # DC_DISABLE_PSR: Panel Self Refresh causes stutter/lag on the Framework 13 AMD panel.
         "amdgpu.dcdebugmask=0x10"
       ];
 
@@ -94,7 +95,7 @@
       environment.systemPackages = [ pkgs.restic ];
 
       fonts.packages = [
-        pkgs.nerd-fonts.departure-mono # the rice's pixel font (features/theme.nix)
+        pkgs.nerd-fonts.gohufont # the rice's bitmap font (features/theme.nix)
         pkgs.nerd-fonts.jetbrains-mono
       ];
 

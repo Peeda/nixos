@@ -13,17 +13,43 @@
       # (`noctalia-shell ipc call <target> <fn>`). A Wayland shell, so Linux-only; see the
       # guard rationale in niri.nix.
       #
-      # Only `settings` is given, so the wrapper just points NOCTALIA_SETTINGS_FILE at a
-      # store file: anything changed in noctalia's settings GUI is NOT saved (~ is wiped
-      # anyway). Mirror changes here. Missing keys fall back to noctalia's defaults.
+      # `settings` and `colors` are given, so the wrapper points NOCTALIA_CONFIG_DIR at a
+      # generated directory in the store: anything changed in noctalia's settings GUI is NOT
+      # saved (~ is wiped anyway). Mirror changes here. Missing keys fall back to noctalia's
+      # defaults.
       packages = lib.optionalAttrs (lib.hasSuffix "-linux" system) {
         myNoctalia =
           let
             t = self.lib.theme;
+            c = t.colors;
           in
           inputs.wrapper-modules.wrappers.noctalia-shell.wrap {
             inherit pkgs;
+            # The palette from features/theme.nix (used because predefinedScheme is "").
+            colors = {
+              mPrimary = c.accent;
+              mOnPrimary = c.bg;
+              mSecondary = c.secondary;
+              mOnSecondary = c.bg;
+              mTertiary = c.tertiary;
+              mOnTertiary = c.bg;
+              mError = c.error;
+              mOnError = c.bg;
+              mSurface = c.surface;
+              mOnSurface = c.fg;
+              mSurfaceVariant = c.surfaceVariant;
+              mOnSurfaceVariant = c.muted;
+              mOutline = c.outline;
+              mShadow = "#000000";
+              mHover = c.accent;
+              mOnHover = c.bg;
+            };
             settings = {
+              # Must match this noctalia's current settings version. Without it noctalia
+              # treats the file as version 0 and re-runs every migration at each start,
+              # which e.g. resets bar.barType to "simple". After a noctalia update, check
+              # `settingsVersion` in Commons/Settings.qml and bump this.
+              settingsVersion = 59;
               general = {
                 # Square everything: the retro look.
                 radiusRatio = 0;
@@ -49,7 +75,7 @@
               };
 
               colorSchemes = {
-                predefinedScheme = t.noctaliaScheme;
+                predefinedScheme = ""; # use `colors` above
                 useWallpaperColors = false;
                 darkMode = true;
                 syncGsettings = true; # GTK apps (zathura, firefox chrome) follow dark mode
@@ -66,13 +92,33 @@
                 marginVertical = 0;
                 marginHorizontal = 0;
                 widgets = {
-                  left = [ { id = "Workspace"; } ];
-                  center = [ { id = "Clock"; } ];
+                  left = [
+                    {
+                      id = "Workspace";
+                      labelMode = "index";
+                      characterCount = 1;
+                      fontWeight = "regular";
+                    }
+                  ];
+                  center = [
+                    {
+                      id = "Clock";
+                      formatHorizontal = "yyyy-MM-dd HH:mm:ss";
+                      clockColor = "secondary"; # pink
+                    }
+                  ];
                   right = [
+                    {
+                      id = "SystemMonitor";
+                      showCpuTemp = false;
+                    }
                     { id = "Network"; }
                     { id = "Volume"; }
                     { id = "Brightness"; }
-                    { id = "Battery"; }
+                    {
+                      id = "Battery";
+                      displayMode = "graphic";
+                    }
                     { id = "NotificationHistory"; }
                     { id = "ControlCenter"; }
                   ];

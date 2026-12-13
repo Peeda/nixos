@@ -23,6 +23,11 @@
         "https://search.nixos.org/*"
         "https://arxiv.org/*"
         "https://*.arxiv.org/*"
+        "http://firefox-portal-detection.com/*"
+        # Local servers (typst preview, the Syncthing GUI). Match patterns can't name a port,
+        # and one without a port matches every port.
+        "http://127.0.0.1/*"
+        "http://localhost/*"
       ];
     in
     {

@@ -69,16 +69,16 @@
               spawn-at-startup = [ noctalia ];
 
               # The rice (palette/font: features/theme.nix). Square, flat, no shadows; a
-              # 2px amber border marks focus instead of niri's glowing focus ring.
+              # 2px blue border marks focus instead of niri's glowing focus ring.
               layout = {
                 gaps = 6;
                 background-color = c.bg;
                 focus-ring.off = _: { };
                 border = {
                   width = 2;
-                  active-color = c.yellow;
-                  inactive-color = c.bg2;
-                  urgent-color = c.red;
+                  active-color = c.accent;
+                  inactive-color = c.inactiveBorder;
+                  urgent-color = c.error;
                 };
                 shadow.off = _: { };
                 # New windows open full width; Mod+R cycles down through the presets.

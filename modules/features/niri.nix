@@ -50,8 +50,6 @@
             inherit pkgs;
             settings = {
               input = {
-                # Every "Mod+…" bind below uses Alt instead of Super.
-                mod-key = "Alt";
                 keyboard.xkb = {
                   layout = "us, ua";
                   options = "caps:escape";

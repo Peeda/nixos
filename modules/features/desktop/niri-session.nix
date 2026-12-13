@@ -25,5 +25,9 @@
       # noctalia's battery widget reads from upower. Its lock screen authenticates through
       # the stock `login` PAM service, so no extra PAM entry is needed.
       services.upower.enable = true;
+
+      # The dconf service, so the color-scheme setting in features/desktop/desktop.nix (and
+      # noctalia's gsettings sync) can be written and read by the portal.
+      programs.dconf.enable = true;
     };
 }

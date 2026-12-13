@@ -117,8 +117,9 @@
             NewTabPage = false; # blank new tabs instead of Firefox Home
 
             # Dark mode. The default theme follows the system, so tell Firefox the system is dark
-            # (there's no GTK dark setting under niri). Pages get prefers-color-scheme: dark
-            # (0 = dark), and pdf.js follows that.
+            # even where nothing else does (e.g. `nix run` on another machine). The tab bar is
+            # drawn with GTK, which features/desktop/desktop.nix sets to dark. Pages get
+            # prefers-color-scheme: dark (0 = dark), and pdf.js follows that.
             Preferences = {
               "ui.systemUsesDarkTheme" = {
                 Value = 1;

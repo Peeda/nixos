@@ -29,6 +29,15 @@
         "http://127.0.0.1/*"
         "http://localhost/*"
       ];
+
+      # uBlock Origin, pinned and fetched into the store, so it installs offline and the
+      # allowlist doesn't need addons.mozilla.org. To update: bump the version and replace the
+      # hash with the one nix reports. It ships with its default filter lists bundled.
+      ublockVersion = "1.77.4";
+      ublock = pkgs.fetchurl {
+        url = "https://github.com/gorhill/uBlock/releases/download/${ublockVersion}/uBlock0_${ublockVersion}.firefox.signed.xpi";
+        hash = "sha256-X/1SuGPVoCpjlCPpAlL3p/iGbFWZ42CXD00fad/Et0o=";
+      };
     in
     {
       packages = lib.optionalAttrs (lib.hasSuffix "-linux" system) {
@@ -50,7 +59,67 @@
             DisablePocket = true;
             DisableTelemetry = true;
             DisableProfileImport = true;
-            ExtensionSettings."*".installation_mode = "blocked";
+            ExtensionSettings = {
+              "*".installation_mode = "blocked";
+              "uBlock0@raymondhill.net" = {
+                installation_mode = "force_installed";
+                install_url = "file://${ublock}";
+                private_browsing = true;
+              };
+            };
+
+            # Hardening. The profile is wiped every boot anyway; these cover the live session.
+            HttpsOnlyMode = "force_enabled"; # localhost / 127.0.0.1 are exempt
+            EnableTrackingProtection = {
+              Value = true;
+              Locked = true;
+              Cryptomining = true;
+              Fingerprinting = true;
+              EmailTracking = true;
+            };
+            Cookies = {
+              Behavior = "reject-tracker-and-partition-foreign";
+              Locked = true;
+            };
+            PasswordManagerEnabled = false;
+            OfferToSaveLogins = false;
+            AutofillAddressEnabled = false;
+            AutofillCreditCardEnabled = false;
+            DisableFormHistory = true;
+            NetworkPrediction = false;
+            SearchSuggestEnabled = false;
+            FirefoxSuggest = {
+              WebSuggestions = false;
+              SponsoredSuggestions = false;
+              ImproveSuggest = false;
+              Locked = true;
+            };
+            FirefoxHome = {
+              SponsoredTopSites = false;
+              SponsoredPocket = false;
+              Locked = true;
+            };
+            UserMessaging = {
+              ExtensionRecommendations = false;
+              FeatureRecommendations = false;
+              SkipOnboarding = true;
+              MoreFromMozilla = false;
+              Locked = true;
+            };
+            DisableFeedbackCommands = true;
+
+            # Dark mode: the built-in dark theme for the UI, and prefers-color-scheme: dark
+            # for pages (0 = dark). pdf.js follows the page setting.
+            Preferences = {
+              "extensions.activeThemeID" = {
+                Value = "firefox-compact-dark@mozilla.org";
+                Status = "locked";
+              };
+              "layout.css.prefers-color-scheme.content-override" = {
+                Value = 0;
+                Status = "locked";
+              };
+            };
             OverrideFirstRunPage = "";
             OverridePostUpdatePage = "";
             DontCheckDefaultBrowser = true;

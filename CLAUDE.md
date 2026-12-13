@@ -272,6 +272,12 @@ collisions and assertions that plain eval misses.
 - **Backups**: `backup` (fish alias) runs restic of `/persist` to the external SSD's repo at
   `/run/media/peter/backup/restic`. Everything worth keeping is under `/persist` by
   construction.
+  Nothing automounts drives, so mount the SSD by hand first. It's an ext4 partition labelled
+  `backup` (check with `lsblk -f`):
+  `sudo mkdir -p /run/media/peter/backup && sudo mount /dev/disk/by-label/backup /run/media/peter/backup`.
+  Unmount with `sudo umount /run/media/peter/backup`. If that says "target is busy", `cd` out of it.
+  The old Plasma install's home folder is in the snapshot tagged `pre-minimal`
+  (`export RESTIC_REPOSITORY=/run/media/peter/backup/restic`, then `sudo -E restic snapshots`).
 
 ### (Re)install
 

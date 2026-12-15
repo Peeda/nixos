@@ -25,6 +25,11 @@
         "/var/lib/systemd/coredump"
         "/var/lib/bluetooth"
         "/etc/NetworkManager/system-connections" # saved Wi-Fi / VPN
+        {
+          directory = "/etc/eduroam";
+          group = "wpa_supplicant";
+          mode = "0750";
+        }
         # GitHub runner (DynamicUser): the token files live in /var/lib/github-runner and the
         # registration (.runner/.credentials) under /var/lib/private/github-runner. Without
         # these it would try to re-register on every boot.
@@ -74,6 +79,8 @@
           ".config/gh" # gh auth token
           ".local/share/direnv" # `direnv allow` decisions
           ".local/state/wireplumber" # volume / default sink
+          "Zotero" # library database + attachments
+          ".zotero" # profile: prefs, sync login
           # add more here
         ];
         files = [ ];

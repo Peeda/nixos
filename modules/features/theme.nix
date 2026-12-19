@@ -6,14 +6,14 @@
   # "sakura-gohu".
   #
   # Sakura: hard electric blue on near-black, with hot pink as the second colour and white
-  # highlights; fully saturated ANSI colours in the terminal. GohuFont, a bitmap font.
+  # highlights; fully saturated ANSI colours in the terminal. IoskeleyMono font.
   # Square corners, 2px borders, no blur or shadows.
   flake.lib.theme = {
-    # Gohu is a bitmap font with an 11px and a 14px design. At the laptop's 1.5 scale
-    # 1pt = 2 device px, so a design stays crisp only at whole multiples of its grid:
-    # GohuFont 14 at 14pt (28px, 2x) or 21pt; GohuFont 11 at 11pt (22px) or 16.5pt.
-    font = "GohuFont 14 Nerd Font";
-    fontSize = 14;
+    # IoskeleyMono (features/fonts/ioskeley.nix): a free Iosevka build styled after
+    # Berkeley Mono. A vector font, so any size renders cleanly; no pixel grid to respect.
+    # (Was GohuFont 14, a bitmap font that was only crisp at 14pt or 21pt on this display.)
+    font = "IoskeleyMonoTerm Nerd Font Mono";
+    fontSize = 15;
 
     colors = {
       bg = "#05060d";

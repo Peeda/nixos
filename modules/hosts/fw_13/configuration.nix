@@ -97,7 +97,8 @@
       environment.systemPackages = [ pkgs.restic ];
 
       fonts.packages = [
-        pkgs.nerd-fonts.gohufont # the rice's bitmap font (features/theme.nix)
+        self.packages.${pkgs.stdenv.hostPlatform.system}.ioskeleyMono # the rice's font (features/theme.nix)
+        pkgs.nerd-fonts.gohufont # previous rice font; rice-preview.nix still uses it
         pkgs.nerd-fonts.jetbrains-mono
       ];
 

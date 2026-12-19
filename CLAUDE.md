@@ -109,10 +109,16 @@ Examples: [`ghostty.nix`](modules/features/ghostty.nix),
 [`desktop/desktop.nix`](modules/features/desktop/desktop.nix) (zathura, imv, cursor).
 
 **The rice** lives in [`theme.nix`](modules/features/theme.nix) as `flake.lib.theme`: a
-Gruvbox Dark Hard palette, the Departure Mono pixel font, and matching built-in scheme names.
-niri, noctalia, ghostty and zathura all read it through `self.lib.theme`, so a retheme means
-editing that one file. `flake.lib` needs no declaration in `parts.nix` because it isn't
-merged from several files.
+Rosé Pine Moon palette and the IoskeleyMono font (packaged in
+[`fonts/ioskeley.nix`](modules/features/fonts/ioskeley.nix)). niri, noctalia, ghostty, zathura
+and the fish prompt all read it through `self.lib.theme`, so a retheme means editing that one
+file, plus the matching colorscheme in [`nixvim.nix`](modules/features/nixvim.nix).
+`flake.lib` needs no declaration in `parts.nix` because it isn't merged from several files.
+
+**Previewing theme changes:** show colour schemes, fonts and other look changes as previews
+in the conversation (rendered mock-ups of the bar, terminal and editor) for the user to pick
+from before editing the config. Don't use the old workflow of SSHing into the Framework to
+rebuild and screenshot it.
 
 They do nothing on their own — they must be imported into a real HM user (see `home.nix` below).
 

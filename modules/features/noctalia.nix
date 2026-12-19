@@ -84,7 +84,9 @@
               # A flat, full-width strip: no floating capsules, no rounded outer corners.
               bar = {
                 position = "top";
-                density = "compact";
+                # Bar height by density (top bar, before scaling): mini 21, compact 25,
+                # default 31, comfortable 37, spacious 47.
+                density = "comfortable";
                 showCapsule = false;
                 showOutline = false;
                 outerCorners = false;

@@ -77,6 +77,8 @@
       };
 
       home.pointerCursor = {
+        # Explicit: Home Manager warns when merely setting pointerCursor enables it.
+        enable = true;
         name = "Adwaita";
         package = pkgs.adwaita-icon-theme;
         size = 24;

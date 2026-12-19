@@ -20,10 +20,17 @@
         # in the Peeda/Nixvim repo first.
         nixpkgs.source = inputs.nixvim.inputs.nixpkgs;
 
-        # Match the desktop's Catppuccin Mocha (features/theme.nix). Peeda/Nixvim already
-        # enables catppuccin with flavour "frappe", so override just the flavour (its
-        # other settings, e.g. no_italic, still apply).
-        colorschemes.catppuccin.settings.flavour = lib.mkForce "mocha";
+        # Match the desktop's Rosé Pine Moon (features/theme.nix). Peeda/Nixvim enables
+        # catppuccin, so switch that off here and use rose-pine instead. No italics, as
+        # Peeda/Nixvim's catppuccin had (no_italic).
+        colorschemes.catppuccin.enable = lib.mkForce false;
+        colorschemes.rose-pine = {
+          enable = true;
+          settings = {
+            variant = "moon";
+            styles.italic = false;
+          };
+        };
 
         # Focus mode: zen-mode centres the buffer and hides UI; twilight dims
         # everything outside the current block of code while it's on.

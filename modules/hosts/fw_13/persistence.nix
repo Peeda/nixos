@@ -70,6 +70,7 @@
       users.peter = {
         directories = [
           "Sync" # Syncthing folder
+          "Programming" # code checkouts
           ".local/state/syncthing" # Syncthing identity (cert/key) + config.xml: keeps the device ID
           {
             directory = ".ssh";
@@ -78,6 +79,7 @@
           ".local/share/fish" # shell history
           ".config/gh" # gh auth token
           ".local/share/direnv" # `direnv allow` decisions
+          ".local/share/nvim" # project.nvim's recent projects, plus shada (marks, : history)
           ".local/state/wireplumber" # volume / default sink
           "Zotero" # library database + attachments
           ".zotero" # profile: prefs, sync login

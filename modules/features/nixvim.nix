@@ -27,12 +27,27 @@
           settings.plugins.twilight.enabled = true;
         };
         plugins.twilight.enable = true;
+
+        # Projects: project.nvim records each project root you open (detected by .git,
+        # Makefile, package.json and similar markers) and cds into it; `<leader>sp`
+        # lists them in Telescope. Its history lives in ~/.local/share/nvim, which
+        # persistence.nix keeps.
+        plugins.project-nvim = {
+          enable = true;
+          enableTelescope = true;
+        };
         keymaps = [
           {
             mode = "n";
             key = "<leader>z";
             action = "<cmd>ZenMode<CR>";
             options.desc = "Toggle [Z]en (focus) mode";
+          }
+          {
+            mode = "n";
+            key = "<leader>sp";
+            action = "<cmd>Telescope projects<CR>";
+            options.desc = "[S]earch recent [P]rojects";
           }
         ];
       };

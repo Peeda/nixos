@@ -18,7 +18,7 @@
           selection-foreground = c.fg;
           palette = builtins.genList (i: "${toString i}=${builtins.elemAt t.palette i}") 16;
           font-family = t.font;
-          font-size = t.fontSize;
+          font-size = 14; # one below the theme's fontSize (still used by zathura)
           # Blocky retro cursor, no blinking.
           cursor-style = "block";
           cursor-style-blink = false;

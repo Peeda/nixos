@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
   flake.homeManagerModules.nixvim =
-    { ... }:
+    { lib, ... }:
     {
       imports = [ inputs.nixvim.homeManagerModules.default ];
       programs.nixvim = {
@@ -20,11 +20,10 @@
         # in the Peeda/Nixvim repo first.
         nixpkgs.source = inputs.nixvim.inputs.nixpkgs;
 
-        # Match the desktop's Catppuccin Mocha (features/theme.nix).
-        colorschemes.catppuccin = {
-          enable = true;
-          settings.flavour = "mocha";
-        };
+        # Match the desktop's Catppuccin Mocha (features/theme.nix). Peeda/Nixvim already
+        # enables catppuccin with flavour "frappe", so override just the flavour (its
+        # other settings, e.g. no_italic, still apply).
+        colorschemes.catppuccin.settings.flavour = lib.mkForce "mocha";
 
         # Focus mode: zen-mode centres the buffer and hides UI; twilight dims
         # everything outside the current block of code while it's on.

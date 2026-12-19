@@ -81,6 +81,10 @@
           ".local/state/wireplumber" # volume / default sink
           "Zotero" # library database + attachments
           ".zotero" # profile: prefs, sync login
+          # shell-state.json records the last-seen version; without it noctalia re-asks the
+          # telemetry question on every boot. Whole dir: it rewrites the file, which can break
+          # a single-file bind mount.
+          ".cache/noctalia"
           # add more here
         ];
         files = [ ];
@@ -98,6 +102,7 @@
         };
       in
       {
+        "/home/peter/.cache".d = mine;
         "/home/peter/.config".d = mine;
         "/home/peter/.local".d = mine;
         "/home/peter/.local/share".d = mine;

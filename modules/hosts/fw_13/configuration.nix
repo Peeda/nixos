@@ -32,6 +32,8 @@
       };
       # No root password: use sudo from peter.
       users.users.root.hashedPassword = "!";
+      # sudo records "lecture shown" under /var/db/sudo, which is wiped each boot; skip it.
+      security.sudo.extraConfig = "Defaults lecture = never";
 
       services.github-runners.cs1332-projects = {
         enable = true;

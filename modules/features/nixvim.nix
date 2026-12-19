@@ -19,6 +19,22 @@
         # exists in this flake's nixpkgs. Unifying the two means fixing that upstream
         # in the Peeda/Nixvim repo first.
         nixpkgs.source = inputs.nixvim.inputs.nixpkgs;
+
+        # Focus mode: zen-mode centres the buffer and hides UI; twilight dims
+        # everything outside the current block of code while it's on.
+        plugins.zen-mode = {
+          enable = true;
+          settings.plugins.twilight.enabled = true;
+        };
+        plugins.twilight.enable = true;
+        keymaps = [
+          {
+            mode = "n";
+            key = "<leader>z";
+            action = "<cmd>ZenMode<CR>";
+            options.desc = "Toggle [Z]en (focus) mode";
+          }
+        ];
       };
     };
 }
